@@ -2,7 +2,7 @@ use rustyline::{ DefaultEditor, Result };
 use rand::random_range;
 use std::process;
 use colored::{ Colorize };
-use inquire::{Text, Confirm, validator::{StringValidator, Validation}};
+use inquire::{ Text, Confirm, validator::{ StringValidator, Validation } };
 
 pub struct MysticSeer<'a> {
     pub answers: Vec<&'a str>,
@@ -32,9 +32,9 @@ impl<'a> MysticSeer<'a> {
     }
 
     pub fn prompt(&self) -> Result<String> {
-        let welcome_msg: String = "Welcome to the Busy Bee Cafe. The mystic seer beckons...".to_string();
+        let welcome_msg: String =
+            "Welcome to the Busy Bee Cafe. The mystic seer beckons...".to_string();
         println!("{}", welcome_msg.purple().italic());
-
 
         let mut rl = DefaultEditor::new()?;
 
@@ -87,9 +87,12 @@ impl<'a> MysticSeer<'a> {
         Ok(readline?)
     }
 
-    pub fn ask_seer2(&self) -> Result<()>{
-        let validator = |input: &str| if self.validate_yes_no_question(input.as_ref()) != true{
-            Ok(Validation::Invalid("Please only ask a yes or no question...Try starting it with
+    pub fn ask_seer2(&self) -> Result<()> {
+        let validator = |input: &str| (
+            if self.validate_yes_no_question(input.as_ref()) != true {
+                Ok(
+                    Validation::Invalid(
+                        "Please only ask a yes or no question...Try starting it with
             -> Am
             -> Could
             -> Can 
@@ -97,25 +100,29 @@ impl<'a> MysticSeer<'a> {
             -> Does
             -> Do
             -> Is
-            -> May".dimmed().into()))
-        }else{
-            Ok(Validation::Valid)
-        };
+            -> May"
+                            .dimmed()
+                            .into()
+                    )
+                )
+            } else {
+                Ok(Validation::Valid)
+            }
+        );
 
         let question = Text::new("Ask the seer a yes or no question....")
-        .with_validator(validator)
-        .prompt();
+            .with_validator(validator)
+            .prompt();
 
-        match question{
-            Ok(question)=> {
+        match question {
+            Ok(question) => {
                 let ans = self.get_random_answer();
-                Ok(println!("{}", ans))
-            },
+                println!("{}", ans);
+                Ok(self.ask_seer2()?)
+            }
 
-            Err(err)=> Ok(println!("Error while asking the seer: {}" , err))
+            Err(err) => Ok(println!("Error while asking the seer: {}", err)),
         }
-
-
     }
 
     pub fn get_answer_length(&self) -> usize {
@@ -149,19 +156,26 @@ impl<'a> MysticSeer<'a> {
         }
     }
 
-    pub fn prompt2(&self)-> Result<()>{
-       let first_prompt =  Confirm::new("Would you like to put a penny into the Mystic Seer?").prompt();
+    fn validate_exit_term(&self, term: &str) -> bool {
+        //TODO
+        true
+    }
 
-       match first_prompt{
-        Ok(true) => { 
-            let _ = self.ask_seer2();
-            Ok(())
-        },
-        Ok(false)=>{
-            Ok(println!("{}", "You selected no...just in the nick of time.".green().italic()))
-        },
-        Err(_) => Ok(println!("Something's wrong")),
-       }
+    pub fn prompt2(&self) -> Result<()> {
+        let first_prompt = Confirm::new(
+            "Would you like to put a penny into the Mystic Seer?"
+        ).prompt();
+
+        match first_prompt {
+            Ok(true) => {
+                let _ = self.ask_seer2();
+                Ok(())
+            }
+            Ok(false) => {
+                Ok(println!("{}", "You selected no...just in the nick of time.".green().italic()))
+            }
+            Err(_) => Ok(println!("Something's wrong")),
+        }
     }
 }
 
