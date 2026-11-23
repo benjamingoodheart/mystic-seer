@@ -110,6 +110,8 @@ impl<'a> MysticSeer<'a> {
             }
         );
 
+
+
         let question = Text::new("Ask the seer a yes or no question....")
             .with_validator(validator)
             .prompt();
@@ -124,7 +126,7 @@ impl<'a> MysticSeer<'a> {
             Err(err) => Ok(println!("Error while asking the seer: {}", err)),
         }
     }
-
+    
     pub fn get_answer_length(&self) -> usize {
         self.answers.len()
     }
@@ -156,15 +158,11 @@ impl<'a> MysticSeer<'a> {
         }
     }
 
-    fn validate_exit_term(&self, term: &str) -> bool {
-        //TODO
-        true
-    }
 
     pub fn prompt2(&self) -> Result<()> {
         let first_prompt = Confirm::new(
             "Would you like to put a penny into the Mystic Seer?"
-        ).prompt();
+        ).prompt(); //TODO: implement Cancel action for this crate
 
         match first_prompt {
             Ok(true) => {
