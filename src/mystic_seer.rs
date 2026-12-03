@@ -2,7 +2,7 @@ use rustyline::{ DefaultEditor, Result };
 use rand::random_range;
 use std::process;
 use colored::{ Colorize };
-use inquire::{ Text, Confirm, validator::{ StringValidator, Validation } };
+use inquire::{ Action, Text, Confirm, validator::{ StringValidator, Validation } };
 
 pub struct MysticSeer<'a> {
     pub answers: Vec<&'a str>,
@@ -110,10 +110,9 @@ impl<'a> MysticSeer<'a> {
             }
         );
 
-
-
         let question = Text::new("Ask the seer a yes or no question....")
             .with_validator(validator)
+            .with_help_message("Press the escape key to exit.")
             .prompt();
 
         match question {
@@ -126,7 +125,7 @@ impl<'a> MysticSeer<'a> {
             Err(err) => Ok(println!("Error while asking the seer: {}", err)),
         }
     }
-    
+
     pub fn get_answer_length(&self) -> usize {
         self.answers.len()
     }
@@ -158,11 +157,10 @@ impl<'a> MysticSeer<'a> {
         }
     }
 
-
     pub fn prompt2(&self) -> Result<()> {
-        let first_prompt = Confirm::new(
-            "Would you like to put a penny into the Mystic Seer?"
-        ).prompt(); //TODO: implement Cancel action for this crate
+        let first_prompt = Confirm::new("Would you like to put a penny into the Mystic Seer?")
+            .with_help_message("Press the escape key to exit.")
+            .prompt();
 
         match first_prompt {
             Ok(true) => {
@@ -172,7 +170,7 @@ impl<'a> MysticSeer<'a> {
             Ok(false) => {
                 Ok(println!("{}", "You selected no...just in the nick of time.".green().italic()))
             }
-            Err(_) => Ok(println!("Something's wrong")),
+            Err(err) => { Ok(println!("Goodbye!")) }
         }
     }
 }
