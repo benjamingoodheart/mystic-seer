@@ -1,8 +1,7 @@
-use rustyline::{ DefaultEditor, Result };
 use rand::random_range;
-use std::process;
+use std::error::Error;
 use colored::{ Colorize };
-use inquire::{ Action, Text, Confirm, validator::{ StringValidator, Validation } };
+use inquire::{ Text, Confirm, validator::{Validation } };
 
 pub struct MysticSeer<'a> {
     pub answers: Vec<&'a str>,
@@ -31,65 +30,25 @@ impl<'a> MysticSeer<'a> {
         }
     }
 
-    pub fn prompt(&self) -> Result<String> {
-        let welcome_msg: String =
-            "Welcome to the Busy Bee Cafe. The mystic seer beckons...".to_string();
-        println!("{}", welcome_msg.purple().italic());
+    pub fn prompt(&self) -> Result<(), E> {
+        let first_prompt = Confirm::new("Would you like to put a penny into the Mystic Seer?")
+            .with_help_message("Press the escape key to exit.")
+            .prompt();
 
-        let mut rl = DefaultEditor::new()?;
-
-        let readline = rl.readline("Put in a penny? Y/N \n >> ")?;
-        if readline.trim().to_uppercase() == "Y" {
-            println!("{}", "You selected yes.".purple().italic());
-
-            let _ = self.ask_seer();
-
-            println!("{}", self.get_random_answer().magenta().bold());
-
-            let _ = self.prompt();
+        match first_prompt {
+            Ok(true) => {
+                let _: Result<_, E> = self.ask_seer();
+                Ok(())
+            }
+            Ok(false) => {
+                Ok(println!("{}", "You selected no...just in the nick of time.".green().italic()))
+            }
+            Err(err) => { Ok(println!("Goodbye!")) }
         }
-        if readline.trim().to_uppercase() == "N" {
-            println!("{}", "You selected no. Just in the nick of time.".green().italic());
-        }
-        if readline.trim().to_uppercase() != "N" && readline.trim().to_uppercase() != "Y" {
-            println!("{}", "That's not an acceptible answer.".red());
-            let _ = self.prompt();
-        }
-        Ok(readline)
     }
-
-    pub fn ask_seer(&self) -> Result<String> {
-        let mut rl = rustyline::DefaultEditor::new()?;
-        let readline = rl.readline("Ask the mystic seer a yes or no question. \n >> ");
-        if &readline.as_ref().unwrap().to_uppercase() == "N" {
-            println!("{}", "Come back again real soon!".green().italic());
-            process::exit(0);
-        }
-        if self.validate_yes_no_question(&readline.as_ref().unwrap()) != true {
-            println!(
-                "{} {} {}",
-                "Hm, I don't know if that's a yes/no question. Try starting it with the words".magenta(),
-                " 
-            -> Am
-            -> Could
-            -> Can 
-            -> Will
-            -> Does
-            -> Do
-            -> Is
-            -> May".dimmed(),
-                "
-            \n and ensure the question ends with '?' 
-            Use 'N' to exit.".purple()
-            );
-            let _ = self.ask_seer();
-        }
-        Ok(readline?)
-    }
-
-    pub fn ask_seer2(&self) -> Result<()> {
+    pub fn ask_seer(&self) -> Result<(), E> {
         let validator = |input: &str| (
-            if self.validate_yes_no_question(input.as_ref()) != true {
+            if self.validate_yes_no_question(input.as_ref()) != Ok(true) {
                 Ok(
                     Validation::Invalid(
                         "Please only ask a yes or no question...Try starting it with
@@ -119,7 +78,7 @@ impl<'a> MysticSeer<'a> {
             Ok(question) => {
                 let ans = self.get_random_answer();
                 println!("{}", ans);
-                Ok(self.ask_seer2()?)
+                Ok(self.ask_seer()?)
             }
 
             Err(err) => Ok(println!("Error while asking the seer: {}", err)),
@@ -135,7 +94,7 @@ impl<'a> MysticSeer<'a> {
         self.answers[ind].to_string()
     }
 
-    fn validate_yes_no_question(&self, question: &str) -> bool {
+    fn validate_yes_no_question(&self, question: &str, err:E) -> Result<bool, &str> {
         if question.ends_with("?") {
             match question {
                 _ if
@@ -148,29 +107,12 @@ impl<'a> MysticSeer<'a> {
                     question.to_uppercase().trim().starts_with("DO") |
                     question.to_uppercase().trim().starts_with("MAY")
                 => {
-                    true
+                    Ok(true)
                 }
-                &_ => { false }
+                &_ => { Ok(false) }
             }
         } else {
-            false
-        }
-    }
-
-    pub fn prompt2(&self) -> Result<()> {
-        let first_prompt = Confirm::new("Would you like to put a penny into the Mystic Seer?")
-            .with_help_message("Press the escape key to exit.")
-            .prompt();
-
-        match first_prompt {
-            Ok(true) => {
-                let _ = self.ask_seer2();
-                Ok(())
-            }
-            Ok(false) => {
-                Ok(println!("{}", "You selected no...just in the nick of time.".green().italic()))
-            }
-            Err(err) => { Ok(println!("Goodbye!")) }
+            Err("Ah!")
         }
     }
 }
