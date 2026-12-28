@@ -2,7 +2,7 @@ use rand::random_range;
 use std::error::Error;
 use colored::{ Colorize };
 use inquire::{ Text, Confirm, validator::{Validation } };
-
+//TODO: LOOK INTO STRING VALIDATOR TO SOLVE WEIRD BEHAVIOR
 pub struct MysticSeer<'a> {
     pub answers: Vec<&'a str>,
 }
@@ -30,14 +30,14 @@ impl<'a> MysticSeer<'a> {
         }
     }
 
-    pub fn prompt(&self) -> Result<(), E> {
+    pub fn prompt(&self) -> Result<(), &str> {
         let first_prompt = Confirm::new("Would you like to put a penny into the Mystic Seer?")
             .with_help_message("Press the escape key to exit.")
             .prompt();
 
         match first_prompt {
             Ok(true) => {
-                let _: Result<_, E> = self.ask_seer();
+                let _: Result<_, &str> = self.ask_seer();
                 Ok(())
             }
             Ok(false) => {
@@ -46,7 +46,7 @@ impl<'a> MysticSeer<'a> {
             Err(err) => { Ok(println!("Goodbye!")) }
         }
     }
-    pub fn ask_seer(&self) -> Result<(), E> {
+    pub fn ask_seer(&self) -> Result<(), &str> {
         let validator = |input: &str| (
             if self.validate_yes_no_question(input.as_ref()) != Ok(true) {
                 Ok(
@@ -94,7 +94,7 @@ impl<'a> MysticSeer<'a> {
         self.answers[ind].to_string()
     }
 
-    fn validate_yes_no_question(&self, question: &str, err:E) -> Result<bool, &str> {
+    fn validate_yes_no_question(&self, question: &str ) -> Result<bool, &str> {
         if question.ends_with("?") {
             match question {
                 _ if
